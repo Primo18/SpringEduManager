@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cursos - SpringEduManager</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<nav class="navbar">
+    <a href="/home" class="navbar-brand">SpringEduManager</a>
+    <ul class="navbar-nav">
+        <li><a th:href="@{/home}">Inicio</a></li>
+        <li><a th:href="@{/cursos}">Cursos</a></li>
+        <li><a th:href="@{/estudiantes}">Estudiantes</a></li>
+        <li sec:authorize="isAuthenticated()">
+            <span class="navbar-user">
+                <strong sec:authentication="name">Usuario</strong>
+                <span sec:authorize="hasRole('ADMIN')" class="badge badge-admin">ADMIN</span>
+            </span>
+        </li>
+        <li sec:authorize="isAuthenticated()">
+            <form th:action="@{/logout}" method="post" style="margin:0;">
+                <button type="submit" class="btn-logout" style="cursor:pointer;">Cerrar Sesión</button>
+            </form>
+        </li>
+    </ul>
+</nav>
+
+<div class="main-content">
+
+    <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+    <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+
+    <div class="card">
+        <div class="card-title">Lista de Cursos</div>
+
+        <div style="margin-bottom:1.2rem;" sec:authorize="hasRole('ADMIN')">
+            <a th:href="@{/cursos/nuevo}" class="btn btn-success">+ Nuevo Curso</a>
+        </div>
+
+        <div th:if="${#lists.isEmpty(cursos)}" class="alert alert-warning">
+            No hay cursos registrados.
+        </div>
+
+        <table class="table" th:if="${!#lists.isEmpty(cursos)}">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Nombre</th>
+                    <th>Descripción</th>
+                    <th>Duración (hs)</th>
+                    <th sec:authorize="isAuthenticated()">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="curso : ${cursos}">
+                    <td th:text="${curso.id}"></td>
+                    <td th:text="${curso.nombre}"></td>
+                    <td th:text="${curso.descripcion ?: '-'}"></td>
+                    <td th:text="${curso.duracionHoras}"></td>
+                    <td sec:authorize="isAuthenticated()">
+                        <div class="actions">
+                            <a sec:authorize="hasRole('ADMIN')"
+                               th:href="@{/cursos/editar/{id}(id=${curso.id})}"
+                               class="btn btn-warning">Editar</a>
+                            <a sec:authorize="hasRole('ADMIN')"
+                               th:href="@{/cursos/eliminar/{id}(id=${curso.id})}"
+                               class="btn btn-danger"
+                               onclick="return confirm('¿Eliminar este curso?')">Eliminar</a>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <a th:href="@{/home}" class="btn btn-secondary">Volver al inicio</a>
+</div>
+
+<footer>
+    <p>SpringEduManager &copy; 2026 - Alkemy Bootcamp</p>
+</footer>
+
+</body>
+</html>
